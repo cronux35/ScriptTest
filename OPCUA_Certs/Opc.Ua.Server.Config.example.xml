@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Exemple de fichier de configuration pour un serveur OPC UA AppVision.
+    Ce fichier montre les sections nécessaires pour activer l'authentification par certificat.
+    
+    À adapter selon ta configuration spécifique.
+-->
+
+<UAServerConfig xmlns="http://opcfoundation.org/UA/ServerConfig.xsd">
+    
+    <!-- Configuration de base du serveur -->
+    <Server>
+        <Name>AppVision OPC UA Server</Name>
+        <Description>Serveur OPC UA pour AppVision</Description>
+        <ApplicationUri>urn:AppVision:OPCUAServer</ApplicationUri>
+        <ProductUri>urn:AppVision:OPCUAServer</ProductUri>
+        <ApplicationType>Server</ApplicationType>
+        <Security>
+            <ApplicationCertificate>
+                <StoreType>X509Store</StoreType>
+                <StorePath>LocalMachine\My</StorePath>
+                <SubjectName>CN=AppVisionServer</SubjectName>
+            </ApplicationCertificate>
+            <TrustedPeerCertificates>
+                <StoreType>Directory</StoreType>
+                <StorePath>%CommonApplicationData%\OPC Foundation\pki\trusted\</StorePath>
+            </TrustedPeerCertificates>
+            <RejectedCertificateStore>
+                <StoreType>Directory</StoreType>
+                <StorePath>%CommonApplicationData%\OPC Foundation\pki\rejected\</StorePath>
+            </RejectedCertificateStore>
+        </Security>
+    </Server>
+
+    <!--
+        =============================================
+        CONFIGURATION POUR L'AUTHENTIFICATION PAR CERTIFICAT
+        =============================================
+    -->
+
+    <!-- Politiques de tokens utilisateur (UserTokenPolicies) -->
+    <UserTokenPolicies>
+        
+        <!-- Désactive l'authentification anonyme si tu veux forcer l'utilisation de certificats -->
+        <!-- 
+        <ua:UserTokenPolicy>
+            <ua:TokenType>Anonymous_0</ua:TokenType>
+            <ua:SecurityPolicyUri>http://opcfoundation.org/UA/SecurityPolicy#None</ua:SecurityPolicyUri>
+        </ua:UserTokenPolicy>
+        -->
+
+        <!-- Active l'authentification par certificat -->
+        <ua:UserTokenPolicy>
+            <ua:TokenType>Certificate_2</ua:TokenType>
+            <ua:SecurityPolicyUri>http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256</ua:SecurityPolicyUri>
+        </ua:UserTokenPolicy>
+        
+        <!-- Optionnel : Active aussi l'authentification par nom d'utilisateur/mot de passe -->
+        <!-- 
+        <ua:UserTokenPolicy>
+            <ua:TokenType>UserName_1</ua:TokenType>
+            <ua:SecurityPolicyUri>http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256</ua:SecurityPolicyUri>
+        </ua:UserTokenPolicy>
+        -->
+    </UserTokenPolicies>
+
+    <!--
+        Configuration des certificats utilisateurs de confiance.
+        Indique où le serveur doit chercher les certificats utilisateurs approuvés.
+    -->
+    <TrustedUserCertificates>
+        <StoreType>Directory</StoreType>
+        <StorePath>%CommonApplicationData%\OPC Foundation\pki\trustedUser\</StorePath>
+    </TrustedUserCertificates>
+
+    <!--
+        Configuration des certificats émetteurs (CA) pour les utilisateurs.
+        Indique où le serveur doit chercher les certificats des autorités de certification.
+    -->
+    <UserIssuerCertificates>
+        <StoreType>Directory</StoreType>
+        <StorePath>%CommonApplicationData%\OPC Foundation\pki\issuerUser\</StorePath>
+    </UserIssuerCertificates>
+
+    <!--
+        =============================================
+        AUTRES CONFIGURATIONS (EXEMPLES)
+        =============================================
+    -->
+
+    <!-- Configuration des endpoints (points de connexion) -->
+    <Endpoints>
+        <Endpoint>
+            <Url>opc.tcp://0.0.0.0:51211/UA/OpcUAServer</Url>
+            <SecurityPolicy>http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256</SecurityPolicy>
+            <SecurityMode>SignAndEncrypt</SecurityMode>
+        </Endpoint>
+        <Endpoint>
+            <Url>opc.tcp://0.0.0.0:51211/UA/OpcUAServer</Url>
+            <SecurityPolicy>http://opcfoundation.org/UA/SecurityPolicy#Basic256</SecurityPolicy>
+            <SecurityMode>Sign</SecurityMode>
+        </Endpoint>
+    </Endpoints>
+
+    <!-- Configuration des politiques de sécurité -->
+    <SecurityPolicies>
+        <SecurityPolicy>
+            <Uri>http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256</Uri>
+            <Enabled>true</Enabled>
+        </SecurityPolicy>
+        <SecurityPolicy>
+            <Uri>http://opcfoundation.org/UA/SecurityPolicy#Basic256</Uri>
+            <Enabled>true</Enabled>
+        </SecurityPolicy>
+        <SecurityPolicy>
+            <Uri>http://opcfoundation.org/UA/SecurityPolicy#None</Uri>
+            <Enabled>false</Enabled>
+        </SecurityPolicy>
+    </SecurityPolicies>
+
+    <!-- Configuration des messages de sécurité -->
+    <SecurityMessage>
+        <MaxMessageSize>16777216</MaxMessageSize>
+        <MaxChunkCount>10000</MaxChunkCount>
+    </SecurityMessage>
+
+    <!-- Configuration des sessions -->
+    <Session>
+        <MaxSessionCount>1000</MaxSessionCount>
+        <MaxSessionTimeout>3600000</MaxSessionTimeout>
+        <MinSessionTimeout>60000</MinSessionTimeout>
+    </Session>
+
+    <!-- Configuration des abonnements -->
+    <Subscription>
+        <MaxSubscriptionCount>1000</MaxSubscriptionCount>
+        <MaxNotificationPerPublish>1000</MaxNotificationPerPublish>
+        <MinPublishingInterval>100</MinPublishingInterval>
+    </Subscription>
+
+</UAServerConfig>
